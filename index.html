@@ -1616,6 +1616,77 @@
     .sheet::before{inset:7px}
     .char-card::after,.howto::after{font-size:104px;top:-20px}
   }
+  /* ---------- 视角选择：他的 / 她的 ---------- */
+  .pov-row{display:flex;align-items:center;gap:18px;margin:6px 0 10px}
+  .pov-label{font-size:11px;letter-spacing:.4em;color:#bbb}
+  .pov-sep{width:1px;height:30px;background:#e8e8e8}
+  .pov-btn{
+    font-family:"Noto Serif SC",serif;font-size:15.5px;font-weight:600;letter-spacing:.22em;
+    color:#b0b0b0;padding:6px 4px 8px;border-bottom:1px solid transparent;transition:color .2s,border-color .2s;
+  }
+  .pov-btn small{display:block;font-size:11px;font-weight:400;letter-spacing:.14em;color:#c6c6c6;margin-top:3px;transition:color .2s}
+  .pov-btn:hover{color:var(--ink)}
+  .pov-btn[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--red)}
+  .pov-btn[aria-pressed="true"] small{color:#999}
+  .char-card.boy-card::after{content:"澈"}
+  .sub-screen .howto{grid-column:1/-1}
+  @media (max-width:680px){
+    .pov-row{gap:12px;margin:2px 0 8px}
+    .pov-label{display:none}
+    .pov-btn{font-size:14.5px}
+    .pov-btn small{font-size:10.5px}
+  }
+
+  /* ---------- 恋爱人格报告 ---------- */
+  .persona-card{border:1px solid #eee;padding:28px 30px 24px;margin:18px 0 26px;position:relative;background:#fff}
+  .persona-card::before{
+    content:"";position:absolute;left:50%;top:-4.5px;width:8px;height:8px;background:var(--red);
+    transform:translateX(-50%) rotate(45deg);box-shadow:0 0 0 6px #fff;
+  }
+  .persona-kicker{font-size:11px;letter-spacing:.4em;color:#bbb;margin:0 0 10px;text-align:center}
+  .persona-type{
+    font-family:"Noto Serif SC",serif;font-weight:700;font-size:clamp(24px,4.6vw,32px);
+    letter-spacing:.1em;text-align:center;margin:0;line-height:1.5;
+  }
+  .persona-quote{
+    font-family:"Noto Serif SC",serif;font-size:16px;line-height:2;text-align:center;
+    margin:16px auto 0;max-width:480px;color:#444;
+  }
+  .persona-quote b{color:var(--red);font-weight:700}
+  .persona-dims{margin:24px auto 0;max-width:520px;display:grid;gap:12px}
+  .dim-row{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:14px;font-size:12.5px;letter-spacing:.14em;color:#888}
+  .dim-track{height:3px;background:#f0f0f0;position:relative}
+  .dim-fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+  .dim-fill.low{background:var(--red-soft)}
+  .dim-num{text-align:right;font-variant-numeric:tabular-nums;color:#bbb}
+  .persona-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:26px auto 0;max-width:560px}
+  .persona-cols h4{
+    font-family:"Noto Serif SC",serif;font-size:14px;font-weight:700;letter-spacing:.24em;margin:0 0 12px;
+    padding-bottom:10px;border-bottom:1px solid #eee;
+  }
+  .persona-cols ul{list-style:none;margin:0;padding:0}
+  .persona-cols li{
+    position:relative;padding:5px 0 5px 18px;font-family:"Noto Serif SC",serif;
+    font-size:13.5px;line-height:1.8;color:#555;
+  }
+  .persona-cols li::before{
+    content:"";position:absolute;left:0;top:14px;width:5px;height:5px;background:var(--red);
+    transform:rotate(45deg);
+  }
+  .persona-cols li.empty{color:#bbb}
+  .persona-cols li.empty::before{background:#ddd}
+  .persona-copy{
+    display:block;margin:24px auto 0;font-family:"Noto Serif SC",serif;font-size:13px;
+    letter-spacing:.24em;text-indent:.24em;color:#999;padding:8px 20px;border:1px solid #e5e5e5;
+    transition:color .2s,border-color .2s;background:#fff;
+  }
+  .persona-copy:hover{color:var(--ink);border-color:var(--ink)}
+  .persona-sign{text-align:center;font-size:11px;letter-spacing:.4em;color:#ccc;margin:18px 0 0}
+  @media (max-width:680px){
+    .persona-card{padding:24px 20px 20px}
+    .persona-cols{grid-template-columns:1fr;gap:20px}
+    .dim-row{grid-template-columns:82px 1fr 40px;gap:10px}
+  }
 </style>
 </head>
 <body class="screen-home">
@@ -1644,6 +1715,12 @@
         <span class="title-talk" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="title-caption" aria-hidden="true">阿澈 · 青禾</span>
       </div>
+      <div class="pov-row" role="group" aria-label="选择视角">
+        <span class="pov-label">视角</span>
+        <button class="pov-btn" id="povHim" aria-pressed="true">他的视角<small>代入阿澈 · 学会接住她</small></button>
+        <span class="pov-sep" aria-hidden="true"></span>
+        <button class="pov-btn" id="povHer" aria-pressed="false">她的视角<small>代入青禾 · 学会开口</small></button>
+      </div>
       <nav class="title-menu" aria-label="游戏菜单">
         <button class="menu-btn" id="startBtn">开始游戏</button>
         <button class="menu-btn hidden" id="resumeBtn">继续游戏</button>
@@ -1653,7 +1730,7 @@
       </nav>
       <div class="title-foot">
         <span class="foot-left">Ver. 1.0</span>
-        <span class="foot-center">她把每一次疏忽，都记了账 · 32 幕 · 12 个结局<br>
+        <span class="foot-center">她把每一次疏忽，都记了账 · 第一篇双视角 · 32 幕 · 12 个结局<br>
         <span class="foot-keys">↑↓ 选择 · Enter 确认 · </span>配乐《海屿你》 · 约 22 分钟<span class="foot-save"> · 进度保存在这台设备上</span></span>
         <button class="foot-about" id="aboutBtn">玩法与人物</button>
       </div>
@@ -1667,7 +1744,7 @@
         <h2>玩法与人物</h2>
       </div>
       <div class="about-intro">
-        <p class="explain">她表面沉稳克制，内里把你每一次疏忽都一笔一笔记了账；你每答错一次，她就笑着往后退一步。三篇独立短篇，三种玩法——有些答案不在选项里，在她没说出口的地方。</p>
+        <p class="explain">她表面沉稳克制，内里把每一次疏忽都一笔一笔记了账。第一篇可以选视角：<b>他的视角</b>代入阿澈，学会接住她；<b>她的视角</b>代入青禾——要不要开口、要不要等、要不要原谅，看他怎么接。三篇独立短篇，三种玩法，有些答案不在选项里，在没说出口的地方。</p>
         <p class="closing">我们在认真教会你如何谈一段恋爱。</p>
       </div>
       <div class="atmo-strip" data-atmo="room" aria-hidden="true"></div>
@@ -1675,17 +1752,26 @@
       <div class="char-card panel">
         <p class="panel-label">她</p>
         <div class="char-head"><span class="char-name">青禾</span><span class="char-role">美术老师</span></div>
-        <p>说话不紧不慢，认准了就不撒手——包括人。她等过你一整夜，删过打了四十分钟的长消息，生病发烧也只问你一句「在忙什么」。</p>
-        <p>她记得你随口提过的口味，吃醋时也从不吵闹。她的不安很少说出口，更多藏在等你时的沉默里。</p>
+        <p>说话不紧不慢，认准了就不撒手——包括人。她等过一整夜，删过打了四十分钟的长消息，生病发烧也只问一句「在忙什么」。</p>
+        <p>但她不只是等人的那一个：她带的学生拿过市里少儿画展的奖，她自己的绘本投了七次还没放弃，周末给社区孩子上公益课，闺蜜晚晚是她二十年的底气。她记得所有人的口味，唯独总把自己的需求排在最后——这一篇，她要学着开口。</p>
         <p class="quote">「没事，你忙你的。我等习惯了——等到不等的那天，我会提前告诉你。」</p>
         <div class="trait-row"><span>沉稳务实</span><span>慢热克制</span><span>记性极好</span><span class="hot-trait">占有欲强</span><span class="hot-trait">温柔压迫感</span></div>
+      </div>
+
+      <div class="char-card boy-card panel">
+        <p class="panel-label">他</p>
+        <div class="char-head"><span class="char-name">阿澈</span><span class="char-role">产品工程师</span></div>
+        <p>嘴笨，行动派。说不出漂亮话，但会半夜起来修她漏水的画架，记得她奶茶三分糖、去冰、加珍珠；项目上线连轴转两周，累到在沙发上睡着，手里还攥着给她带的栗子。</p>
+        <p>他不是不在乎，是怕说错、怕添麻烦、怕自己给不了她想要的以后——越怕，越沉默。他的功课，是把在乎说出口、做在前面。</p>
+        <p class="quote">「我不太会说。你别看我说了什么，你看我……有没有走过来。」</p>
+        <div class="trait-row"><span>嘴笨心细</span><span>行动派</span><span>怕添麻烦</span><span class="hot-trait">越在乎越沉默</span></div>
       </div>
 
       <div class="howto panel">
         <p class="panel-label">读法</p>
         <h3>怎么玩</h3>
         <ul>
-          <li>三篇独立短篇，玩法各不同：第一篇看她没说出口的地方，第二篇看<b>聊天细节</b>，第三篇<b>翻房间找线索</b>。</li>
+          <li>三篇独立短篇，玩法各不同：第一篇<b>双视角</b>——他的视角看她没说出口的地方，她的视角替她决定要不要开口；第二篇看<b>聊天细节</b>，第三篇<b>翻房间找线索</b>。</li>
           <li>每幕有 <b>3 个对话选项</b>，但先别急着选——<span class="red">仔细看看画面</span>：点一点、拖一拖、找齐线索，或者什么都不做等一会儿，也许藏着更好的回答。</li>
           <li>卡住了就点 <b>「仔细看看」</b>——靠提示学会也不扣分，成绩单上会标注。</li>
           <li>心意这样算：<b>接住她 +3</b>，选对话半接住 +1，错过她扣心意。每篇有自己的结局和成绩单，每一课都能点开看、单幕重玩补课。</li>
@@ -1739,7 +1825,8 @@
       <p id="endingEpilogue"></p>
     </div>
     <div class="report-card book-page" id="reportCard">
-      <h3>你的恋爱成绩单</h3>
+      <h3 id="reportTitle">你的恋爱人格报告</h3>
+      <div class="persona-card" id="personaCard"></div>
       <p class="report-sub" id="reportSub"></p>
       <div id="reportRows"></div>
       <p class="report-foot" id="reportFoot"></p>
@@ -1887,9 +1974,9 @@ var SCENES = [
   ],
   q:"她说「没事」，可手在抖，肩膀湿透。你撑着伞站在她旁边。你会——",
   choices:[
-    {t:"「她说没事，那应该没事。」低头回消息", fx:-2,
+    {t:"先回完这条工作消息，再陪她", fx:-2,
      reply:{who:"青禾", text:"她看着你回消息，慢慢把湿透的外套拢紧，笑了一下：「对，没事。」回家的车上她一句话没说，第二天请了病假，也没告诉你。"}},
-    {t:"「姜茶太辣了，能不喝吗？」", fx:-1,
+    {t:"「姜茶太辣了，你喝吧，我不冷。」", fx:-1,
      reply:{who:"青禾", text:"她笑得更温柔了：「可以。我在雨里护了一小时，你嫌辣。那下次你胃疼，也别半夜给我打电话了。」"}},
     {t:"「伞借你，我淋雨没事。」把伞递过去", fx:1,
      reply:{who:"青禾", text:"她摇头把伞推回来，眼眶却红了：「我不要整把伞。你把伞给我，你又淋湿，又消失三天——我受不了你消失。」"}}
@@ -3260,6 +3347,260 @@ var STORIES=[
    desc:"她最近很神秘。翻房间找线索，每幕三处——误会一层层揭开，藏的不是秘密，是惊喜。",
    scenes:SCENES3, endings:ENDINGS3, goodAt:9, normalAt:1, minutes:"约 5 分钟" }
 ];
+/* =====================================================================
+   她的视角 —— 第一篇双视角文案分支
+   玩家代入青禾：每一幕决定要不要开口、要不要等、要不要原谅，
+   看阿澈怎么接。隐藏互动还是画面里那个动作，只是换成她主动：
+   点、拖、等——这次是她走过去，或者她停下来守住自己。
+   梯度：藏在画面里的主动开口 +3 / 说一半 +1 / 咽回去 -1 / 把自己放最后、拿沉默试他 -2
+   ===================================================================== */
+var HER1=[
+{ /* 1 图书馆 */
+ l:[["旁白","你提前一小时占了位子，奶茶从热等到凉。他迟到四十七分钟，站在书架那头，衬衫袖子挽得一边高一边低——他又是一路跑来的。"],
+    ["阿澈","「对不起对不起，」他喘着气，声音压得很低，「会开过头了。你……等很久了吧？」他看了一眼凉透的奶茶，耳朵一下红了。"]],
+ q:"四十七分钟，你数得清清楚楚。话到嘴边了，你会——",
+ c:[["「没事，我也刚到。」把凉奶茶推给他",-2,"阿澈","他明显松了口气，接过奶茶喝了一大口，凉得皱眉：「……这都凉透了。你几点到的？」你笑笑没答。他信了，你心里的账，又多了一页。"],
+    ["「没事。」低头翻书，一页没看进去",-1,"阿澈","他在你对面坐下，几次想说话又咽回去。最后他把自己的外套搭在你椅背上，小声说：「图书馆空调冷。」他知道你不高兴，只是不知道怎么问。"],
+    ["「等了四十七分钟。」说完自己先心虚",1,"阿澈","他愣住，掏出手机看了眼时间，认真点头：「四十七分钟，我记下了。下次我提前四十七分钟到，补给你。」他说得笨拙，但他没躲。"]],
+ h:["他迟到了，你等了四十七分钟，够的是他随口提过的那本书。<b>点一点它</b>——这次不踮脚了，把书抽下来递给他，把话一起递过去。",
+    "把话和书一起递过去","青禾","你抽下书塞进他怀里，看着他的眼睛：「你上周三说想看这本，我记了一周。今天我等了四十七分钟，我有点委屈——但我不想记账了，我直接告诉你。」他抱着书站了很久，把热奶茶换到你面前：「以后委屈都直接说。我接得住。」"],
+ les:["委屈说出口，就不用记账","你记性太好，是因为<b>没说出口的话只能自己存着</b>。开口不是吵架，是把账本换成对话：他迟到了，你委屈了，说出来，他才有机会补。"]},
+{ /* 2 雨天 */
+ l:[["旁白","雨里等了快一小时，你护着学生的画和姜茶，自己湿了个透。他撑着伞跑来，肩膀也湿了一半——伞是往你这边偏的，他自己没发现。"],
+    ["阿澈","「你怎么站雨里！」他把伞往你头顶推，自己半边身子露在外面，「姜茶你自己喝，我不冷。」他说着打了个喷嚏。"]],
+ q:"你冷得手都在抖。他把伞全给你，自己淋着。你会——",
+ c:[["把伞推回去：「我不冷，你撑着。」",-2,"阿澈","两个人推来推去，雨全落在中间。最后他拗不过你，撑着伞走在前面，你跟在后面淋。回家路上谁都没说话——你赢了体贴，输了靠近。"],
+    ["接过伞，低头走路，什么都不说",-1,"阿澈","他跟在伞外淋着，时不时看你一眼。快到家时他小声说：「你是不是生气了？」你摇头。他「哦」了一声，把这句也记在了心里。"],
+    ["「我有点冷。」声音小得像蚊子",1,"阿澈","他立刻把外套脱下来裹住你，动作快得像怕你反悔：「冷就说啊！」他自己的衬衫湿透了贴在背上，还在那儿傻乐：「你跟我开口了。」"]],
+ h:["伞在他手里，雨在你们中间。<b>把伞拖过来</b>罩住两个人——这次不是等他发现，是你主动站进去，说你冷、要他陪。",
+    "主动站进伞下","青禾","你拉过伞，站到他身边，肩膀挨着肩膀：「我冷。等了你一小时，我有点生气，也有点怕你又消失三天。」他僵了一下，然后把伞稳稳罩住你们两个：「不消失。以后下雨，我提前到站台等你。」"],
+ les:["说冷，不丢人","逞强说「没事」，他就真的以为没事。<b>需求说出口，才会被满足</b>；你站进伞下，他才知道你想靠近。"]},
+{ /* 3 写生 */
+ l:[["旁白","你画了一下午：河、桥，和桥边撑黄伞的人——他上次穿的浅蓝衬衫，你记了很久。昨晚那条四十分钟的长消息，你删了，只发了个「嗯」。"],
+    ["阿澈","他在你旁边坐下，看了很久的画，忽然说：「这人……是我？」他摸了摸后脑勺，「你把我画得比本人好看。」"]],
+ q:"画里全是没说出口的话。他在等你开口。你会——",
+ c:[["「随便画的。」把画翻过去扣在草地上",-2,"阿澈","他「哦」了一声，帮你把画具收好，动作很轻。那天之后他再没问过你的画。你护住了面子，也把他推远了一步。"],
+    ["「嗯，是你。」然后低头收拾颜料",-1,"阿澈","他蹲下来帮你洗笔，洗得格外认真。走的时候他说：「下次画我，提前说，我穿那件浅蓝的。」他接住了一半，另一半你没给。"],
+    ["「我怕记错你的衬衫颜色，记了很久。」",1,"阿澈","他低头看看自己今天的衣服，笑出声：「浅蓝，我记住了。以后见你，我都穿浅蓝——省得你记。」他不懂画，但他懂你记他。"]],
+ h:["那条删掉的长消息，还在你心里。<b>点一点这幅画</b>，把画翻给他看，把删掉的话，一句一句说回来。",
+    "把删掉的话说回来","青禾","你把画递给他：「昨晚我打了四十分钟消息，想问你周末还来不来，全删了。我怕我太当真，怕你觉得累。」他抱着画，认真得像抱着什么宝贝：「当真好。我就怕你不当真。」"],
+ les:["太当真，不是缺点","你怕「太当真」吓跑他，于是把真心删成一个「嗯」。<b>认真的人值得被认真对待</b>——先把话发出去，再看他接不接。"]},
+{ /* 4 感冒 */
+ l:[["旁白","烧到三十八度五，你还惦记他昨天说胃不舒服，拎着胃药站在楼下小店门口。他跑下来时拖鞋都穿反了，手里攥着体温计。"],
+    ["阿澈","「你发烧了还给我买药？」他一把扶住你，掌心烫得吓人——他跑了一路，「青禾，你能不能先管管你自己？」"]],
+ q:"你难受得站不稳，还想先把药塞给他。你会——",
+ c:[["「我没事，你先把药吃了。」",-2,"阿澈","他盯着你看了三秒，把药揣兜里，背对你蹲下：「上来。没事的人走路不打晃。」你趴在他背上，忽然有点想哭——你不说，他也得猜。"],
+    ["靠着墙，笑着说「陪我站一会儿就行」",-1,"阿澈","他陪你站着，手虚虚扶在你腰后，不敢碰。站了十分钟他忍不住：「咱去医院吧，我求你。」他心疼你，但你只给了他「站一会儿」的资格。"],
+    ["「我难受。」眼泪先掉下来了",1,"阿澈","他手忙脚乱地给你擦眼泪，声音都放软了：「难受就说难受，哭也行。走，回家，我给你煮粥——煮糊了你也得喝。」"]],
+ h:["毯子就在他手边，你烧得发抖。<b>把毯子拖到自己身上</b>——允许自己被照顾，也是一种开口。",
+    "允许自己被照顾","青禾","你拉过毯子裹住自己，小声说：「我发烧了，怕打扰你，才只敢问你在忙什么。其实我想让你陪我。」他把你裹得更紧，下巴抵着你的头顶：「以后直接说『陪我』。这两个字，我等得起。」"],
+ les:["生病的人，有资格喊疼","你先给别人买药，再想起自己发烧。<b>被照顾不是添麻烦</b>，是你给他的信任。疼就喊疼，他才知道往哪儿使劲。"]},
+{ /* 5 吃醋 */
+ l:[["旁白","画展的票你提前半个月抢的，他临时有事，你从开场等到散场。河堤长椅上，你捏着两张废票。昨晚十点零七，他还在回别人的消息。"],
+    ["阿澈","他跑得满头汗，在长椅边刹住，看到你手里的票，声音一下低了：「……我来晚了。散场了？」"]],
+ q:"吃醋的话在心里问了八十遍。这一遍，你会——",
+ c:[["「没事，画展而已。」把废票撕了扔掉",-2,"阿澈","他看着票屑飘进河里，半天说：「你撕的不是票。」那天他送你回家，一路沉默。你越说没事，他越不知道错在哪。"],
+    ["望着河面：「你忙，我理解。」",-1,"阿澈","他坐在你旁边，掏出手机翻了翻，忽然说：「昨晚十点零七，我在回我妈。她问我你爱吃什么。」你愣住。他解释了，可你问不出口的那句，还堵着。"],
+    ["「你昨晚十点零七，在回谁的消息？」",1,"阿澈","他二话不说把手机递过来：「我妈。查吧——以后你想查就查，不用在心里问八十遍。」他耳朵红着，手机举得很稳。"]],
+ h:["他站在长椅边，不敢坐。<b>把他拖过来</b>坐下——吃醋就明说，把八十遍的问题，当面问一遍。",
+    "吃醋就明说","青禾","你拉他坐下，把废票摊在他膝盖上：「我等了你一整场。昨晚你说十点睡，十点零七还在回消息——我吃醋了，也委屈了。」他把票一张张抚平收进口袋：「以后我报备。去哪、跟谁、几点回，都告诉你。你不用猜。」"],
+ les:["吃醋说出来，是信任","在心里问八十遍，是惩罚自己；当面问一遍，是给他机会。<b>占有欲不可耻，藏着掖着才伤人</b>——明说的醋，是甜的。"]},
+{ /* 6 搬家 */
+ l:[["旁白","新家满屋纸箱。那个标签写得工整的「阿澈的」箱子，你收拾了三遍：旧围巾、充电线、票根，一样没舍得扔。他站在门口，拎着给你买的绿植。"],
+    ["阿澈","「这箱子……」他蹲下来，看见最上面的围巾，愣了，「这不是你说扔了的那条吗？」"]],
+ q:"被他看见了。你准备了很久的位置，藏不住了。你会——",
+ c:[["「正好，你拿走吧。」把箱子推给他",-2,"阿澈","他抱着箱子站在玄关，走也不是留也不是。最后他把箱子轻轻放回原地：「我先不拿。等你想让我留的时候，我再拿。」你听懂了，又装没听懂。"],
+    ["「随便收的。」转身去拆别的箱子",-1,"阿澈","他帮你拆箱子，拆得很慢。拖鞋摆出来时他比了比脚：「43码，我的。」他笑了笑，没追问。你给了位置，没给名分，他也就不敢多想。"],
+    ["「我给你留了位置。会不会太早了？」",1,"阿澈","他把绿植放在窗台上，郑重得像放什么仪式：「不早。我回去就把牙刷拿来——软毛的，我自己买，不用你准备。」"]],
+ h:["箱子就在脚边。<b>点一点纸箱</b>，一个一个收拾好——这次不藏了，把留给他的位置，明明白白摆出来。",
+    "把位置摆明","青禾","你把拖鞋摆在门口，牙刷插进杯子，围巾挂上衣架：「我准备了很久，怕你觉得我太急。但这是我的家，我想让你有位置——你愿意吗？」他站在门口看了很久，换上拖鞋走进来：「愿意。以后这儿，也是我家。」"],
+ les:["想要，就明说想要","你把位置都准备好了，嘴上却说「随便收的」。<b>想要他留下，就说出来</b>；藏着的心意，他只能靠猜，猜错了你又记账。"]},
+{ /* 7 生日 */
+ l:[["旁白","你的生日，泡面冒着热气。墙上日历密密麻麻的红圈，今天这个圈得格外小。他拎着画笔站在门口，看见泡面，笑容僵在脸上。"],
+    ["阿澈","「今天……是你生日？」他看看日历，又看看泡面，声音发紧，「你怎么不告诉我？」"]],
+ q:"你怕他有压力，提前两个月订好了他的蛋糕。自己的生日，你会——",
+ c:[["「生日没什么特别的，随便吃点。」",-2,"阿澈","他陪你吃完泡面，洗了碗，临走时说：「明年我记着。」门关上，你一个人吹了打火机的火苗。你不说，他就真的以为不重要。"],
+    ["「你陪我吃碗面就行。」给他也泡一碗",-1,"阿澈","两碗泡面，碰了个杯。他吃得很认真：「明年不许这样了。」你笑着点头，心里那句「我想被记得」，还是没说出口。"],
+    ["「我其实想过生日。想被记得。」",1,"阿澈","他放下筷子，掏出手机当场下单蛋糕，又跑下楼买了蜡烛：「等着。今晚不过完，不许睡。」他喘着气回来，蛋糕歪歪扭扭，蜡烛插得东倒西歪。"]],
+ h:["日历上的红圈那么小。<b>点一点日历</b>——把圈画大一点，把想要的，说出来。",
+    "把红圈画大","青禾","你拿起红笔，把今天的圈描得又大又圆：「我记得所有人的生日，也想有人记得我的。今天我想吃蛋糕，想许愿，想你陪我。」他看着那个大红圈，郑重地点头：「记住了。以后每年，我都提前圈。」"],
+ les:["你的生日，也值得被记得","你提前两个月订他的蛋糕，自己的生日吃泡面。<b>仪式感不是矫情，是说出「我也想被放在心上」</b>。"]},
+{ /* 8 被拒 */
+ l:[["旁白","绘本第七次被退。天台长椅上，退稿信在脚边。他在你旁边坐下，没有说话，把外套披在你肩上，陪你看楼下的车流。"],
+    ["阿澈","「编辑怎么说？」他问得很小心。见你摇头，他又说：「那……我陪你坐会儿。不说话也行。」"]],
+ q:"你攥着他三月二号那句「你画得好」，攥了大半年。你会——",
+ c:[["「你那句话，还算数吗？」逼他保证",-2,"阿澈","他立刻点头：「算数，永远算数。」说得太快，快得像怕你哭。你听着，心里更空了——你要的不是保证，是他真的看过你的画。"],
+    ["把脸埋进膝盖，什么都不说",-1,"阿澈","他陪你坐了很久，最后小声说：「我其实也怕。我项目要是黄了，我都不知道怎么跟你说。」你抬起头。原来他也有不敢说的事。"],
+    ["「我好怕自己画不好了。」声音发抖",1,"阿澈","他把退稿信捡起来，折好放进自己口袋：「怕就怕，我陪你怕。明天我陪你改，改到第八次、第九次——我当你的第一个读者。」"]],
+ h:["这一幕，什么都不用做。<b>就陪他坐着</b>，等他先开口——有时候停下来不追问，他反而会把心里话交出来。",
+    "等他先开口","青禾","你靠着他的肩，什么都没问。过了很久，他忽然说：「其实我一直怕，怕我给不了你想要的生活，怕你哪天发现我没那么好。」你握住他的手：「你看，你也有不敢说的。以后我们都说，好不好？」他点头，握得更紧了。"],
+ les:["脆弱，要交换着看","你总向他要保证，却没问过他怕什么。<b>亲密是两个人轮流脆弱</b>：你停下来等一等，他也会把心里话交给你。"]},
+{ /* 9 过马路 */
+ l:[["旁白","夜市散场，路口车来车往。你抱着糖炒栗子，一只手攥着他的袖口。绿灯只剩十几秒，他迈开长腿，你小跑着跟。"],
+    ["阿澈","他走出两步，忽然停下回头，看见你攥袖口的手，愣了一下，把步子放慢了：「……跟不上就说啊。」"]],
+ q:"你怕的不是车，是他走着走着把你落下。你会——",
+ c:[["松开袖口，小跑跟上：「我跟得上。」",-2,"阿澈","你跑得栗子洒了一地。他蹲下来一颗颗捡，捡完说：「下次别跑了。」你笑着点头，脚踝却扭了一下，一路忍着没说。"],
+    ["攥紧袖口，低头跟着走",-1,"阿澈","他感觉到了，把手臂往你这边靠了靠，让你攥得更稳。过完马路他说：「你攥着我，我就不走快了。」他懂了一半。"],
+    ["「你走慢点，我怕跟丢。」",1,"阿澈","他直接停下，等你走到身边，和你并排走，步子小得像在散步：「这样行吗？以后我都这个速度——你定的速度。」"]],
+ h:["他的手就在旁边。<b>点一点他的手</b>——别只攥袖口了，牵上去，把怕说出来。",
+    "牵上去","青禾","你握住他的手，十指扣紧：「我怕的不是车，是你走太快把我落下。以后过马路，你牵着我。」他把你的手揣进自己口袋，暖烘烘的：「牵着。去哪都牵着。」"],
+ les:["怕跟丢，就牵手","攥袖口是试探，牵手是确认。<b>安全感不用等他给，你可以伸手去拿</b>——说出怕，他才知道要放慢。"]},
+{ /* 10 星星 */
+ l:[["旁白","秋天最后一晚，城郊小山。两百一十四天，你等过他、记过他、替他收好过所有东西。小本子最后一页，写了又划，划了又写。"],
+    ["阿澈","他望着星星，忽然说：「青禾，我有时候觉得，我配不上你对我这么好。」他笑了一下，没看你。"]],
+ q:"「我们算什么」这句话，你只打算问这一次。你会——",
+ c:[["把问题咽回去：「星星真好看。」",-2,"阿澈","他「嗯」了一声，陪你看星星。下山时他走在前面开路，你跟在后面。两百一十四天，又多了一天没名没分。"],
+    ["「我们这样……挺好的吧？」不敢看他",-1,"阿澈","他沉默了一会儿：「挺好的。」三个字，轻得像怕惊动什么。你点点头，把小本子抱得更紧。答案没拿到，问题也收不回了。"],
+    ["「两百一十四天了。我们算什么？」",1,"阿澈","他转过头，眼睛亮得像星星：「算我女朋友。算我想娶的人——这么说会不会太快？」他挠挠头，「我早就想说了，怕你觉得我轻浮。」"]],
+ h:["他就在一小段距离外。<b>把他拖近一点</b>——问出口，也等他把答案说完，不自贬、不逃跑。",
+    "问出口，等答案","青禾","你拉他坐到身边，把小本子递给他：「两百一十四天，我全记着。我不想再猜了——我们算什么，你想好了再答。」他翻开本子，一页页看，看得眼眶发红：「算我这辈子最幸运的事。青禾，做我女朋友，好吗？」"],
+ les:["名分，要亲口确认","猜了两百一十四天，不如问一次。<b>问出口不是逼婚，是给自己一个交代</b>——他的答案，比你的猜测温柔得多。"]},
+{ /* 11 同居 */
+ l:[["旁白","搬进小屋一个月，他的三箱杂物堵在你的画桌前。你绕着箱子走，画具搬去阳台，夜里就着楼道的光画，脖子酸得抬不起来。"],
+    ["阿澈","他半夜起来喝水，看见你在阳台画画，愣在门口：「你怎么在这儿画？画桌呢？」他看看堵着的箱子，声音低下去，「……我明天就收。」"]],
+ q:"「明天就收」他说了三遍了。你的位置一寸寸让出去。你会——",
+ c:[["「没事，阳台也挺好。」揉着脖子笑",-2,"阿澈","他「哦」了一声，回屋睡了。箱子又堵了一个月。你在阳台画完了一整本速写，脖子贴上了膏药——他以为你真的喜欢阳台。"],
+    ["「你有空再收，不急。」",-1,"阿澈","他周末收了一箱，剩下两箱又放了两周。你画画时他探头问：「阳台冷不冷？」你说不冷。他信了，你的画桌还堵着。"],
+    ["「我需要我的画桌。这周收完，好吗？」",1,"阿澈","他当晚就爬起来收箱子，收得满头汗，边收边说：「以后你直说。我这人，你不说，我真以为没事。」画桌空出来时，他把你的画具一样样摆回去。"]],
+ h:["三箱杂物堵在画桌前。<b>点一点纸箱</b>，一个一个收拾好——守住自己的位置，也是守住这段关系。",
+    "守住画桌","青禾","你把箱子一个个挪到墙边，画桌露出来，你把画具摆回去：「这是我的位置，我不让了。不是不爱你，是我也得有地方做我自己。」他帮你把最后一箱搬走，认真说：「你的位置，谁都不能占，包括我。」"],
+ les:["你的位置，不用让","同居不是把自己让没了。<b>守住画桌，就是守住你自己</b>——有自己位置的人，才不会在关系里消失。"]},
+{ /* 12 朋友 */
+ l:[["旁白","第一次见他的朋友，你提前问清每个人的忌口，席间给所有人烫菜，自己碗里一直是空的。朋友起哄问你们什么关系，他笑着打哈哈：「就……朋友，朋友。」"],
+    ["阿澈","他说完就低头吃菜，耳朵红透了。桌下，他的手悄悄碰了碰你的手背，又缩回去——他怂了，你看出来了。"]],
+ q:"「朋友」两个字，你听得清清楚楚。你会——",
+ c:[["笑着把最后一颗虾滑夹给他：「朋友嘛。」",-2,"阿澈","一桌人笑起来，他也跟着笑，笑得比哭难看。回家的路上他几次想牵你的手，你都躲开了。你用体贴，惩罚了他一整晚。"],
+    ["低头烫菜，假装没听见",-1,"阿澈","散席后他跟在你后面，小声说：「刚才我不是那个意思……」你说「没事」。他站在原地，看你走远——解释的机会，你没给他。"],
+    ["放下筷子，轻声问：「只是朋友？」",1,"阿澈","一桌人安静了。他深吸一口气，站起来，声音发抖但很清楚：「不是朋友。是我女朋友。刚才我怂了，对不起。」朋友们起哄鼓掌，他坐下时，手还在抖。"]],
+ h:["你的碗一直是空的。<b>把菜拖回自己碗里</b>——先给自己夹一筷子，再把名分问清楚。",
+    "先给自己夹菜","青禾","你给自己夹了满满一碗，慢慢吃完，才抬头看他：「我照顾了一桌人，现在轮到我了。还有——我是你什么人，你当着大家的面，再说一次。」他站起来，握住你的手：「我女朋友。以后谁问，都是这个答案。」"],
+ les:["你的碗，也要满","你照顾一桌人，自己碗里是空的。<b>先给自己夹菜，再谈名分</b>——被爱的人，不用靠服务换位置。"]},
+{ /* 13 低谷 */
+ l:[["旁白","美术机构倒闭，你瞒了他两周。每天照常出门，坐在图书馆投简历，晚上回来给他做饭。离职证明和简历，藏在包的最里层。"],
+    ["阿澈","他帮你拿包，简历滑出来。他看着上面的日期，半天没说话，最后问：「两周了？你一个人扛了两周？」"]],
+ q:"你最怕的，是成为他的负担。你会——",
+ c:[["「房租我照付，不会拖累你。」抢回简历",-2,"阿澈","他看着你，眼睛红了：「青禾，我在你心里，就这么靠不住？」那晚他睡在沙发上。你怕拖累他，他却觉得被你推开了。"],
+    ["「我很快能找到，别担心。」笑得发慌",-1,"阿澈","他点点头，第二天开始默默多转一笔生活费，备注「随便花」。你看着到账短信，心里又暖又酸——他想帮，你却不让他靠近。"],
+    ["「我失业了。我好怕你不要我。」",1,"阿澈","他把你拉进怀里，抱得很紧：「不要你？我想了两周怎么开口——我项目奖金发了，本来想带你去旅行。先不去了，陪你找工作，找多久都行。」"]],
+ h:["他站在餐桌边，手足无措。<b>把他拖过来</b>坐下——坦白你的怕，也让他有机会陪你。",
+    "坦白你的怕","青禾","你拉他坐下，把简历摊开：「机构倒闭了，我瞒了你两周。我怕成为负担，怕你不要我——但我不想一个人扛了。」他一页页看你的简历，认真得像看合同：「这家我有朋友，帮你问。青禾，低谷不是你的，是我们的。」"],
+ les:["低谷，要一起过","瞒着他，是怕拖累；坦白了，才是信任。<b>让他陪你过低谷，他才有机会证明他靠得住</b>。"]},
+{ /* 14 忙碌 */
+ l:[["旁白","他项目上线，连轴转两周，回家倒头就睡，消息已读不回。你做的饭热了三遍，分装成十四盒，贴上日期码进冰箱。"],
+    ["阿澈","深夜十一点，他站在冰箱前，看着十四盒饭，半天说：「……你每天都做？」他声音哑了，「我都没吃上。」"]],
+ q:"你已经不给他发消息了，怕打扰他。这一句，你会——",
+ c:[["「你忙你的，我没事。」关上冰箱门",-2,"阿澈","他点点头，热了一盒饭，一个人吃完。第二天他照常加班，消息照常不回。你说没事，他就真的以为，你不需要他了。"],
+    ["「饭热一下就能吃。」转身回房",-1,"阿澈","他端着饭站在厨房，忽然说：「青禾，你最近……是不是不等我了？」你脚步顿了顿，没回头。他怕了，你却没给他答案。"],
+    ["「我不等你回消息了。我有点难过。」",1,"阿澈","他放下饭盒，走过来抱住你，下巴抵着你的发顶：「对不起。再忙，我每天给你留一句话——忙完这阵，我陪你吃十四顿饭，补回来。」"]],
+ h:["十四盒饭在冰箱里。<b>点一点冰箱</b>，打开给他看——把需求说清楚：再忙，也要留一句回音。",
+    "打开冰箱给他看","青禾","你打开冰箱，十四盒饭整整齐齐：「我热了三遍，码了十四盒。我不怪你忙，但我需要一句回音——再忙，也告诉我你几点回。」他一盒盒看过去，眼眶红了：「以后每天，我先给你发消息，再开电脑。」"],
+ les:["再忙，也要一句回音","你不发消息了，是懂事，也是心死的前兆。<b>把需求说成具体的约定</b>——一句回音，不难，他做得到。"]},
+{ /* 15 异地 */
+ l:[["旁白","他出差一周，应酬到凌晨，没接你的视频。你守着手机到天亮，发了七条撤回六条，只剩一句「睡了吗」。行李箱里你塞的七张纸条，他一张没看。"],
+    ["阿澈","视频接通，他眼睛通红，背景是酒店走廊：「对不起，昨晚喝多了，手机没电了。你……等了一夜？」"]],
+ q:"撤回的六条，全是想念。这一次，你会——",
+ c:[["「没事，你忙。」笑着挂断视频",-2,"阿澈","他对着黑掉的屏幕站了很久。那天他发了十几条消息，你一条没回——你用他的方式，惩罚了他，也惩罚了自己。"],
+    ["「我就是想看看你。」眼睛肿着笑",-1,"阿澈","他隔着屏幕摸了摸你的脸：「我也想你。」话说到这里就停了。纸条的事，你没提；等了一夜的事，你也没提。"],
+    ["「我等了你一夜。我很难过。」",1,"阿澈","他当场把行李箱拖过来，翻出七张纸条，一张张读，读到第三张声音就哑了：「以后视频我先打，喝酒我先报备。你别撤回了，想说什么就说什么。」"]],
+ h:["七张纸条在行李箱里。<b>点一点纸条</b>——这次不撤回了，把想念说完。",
+    "不撤回了","青禾","你让他把纸条一张张读完，然后说：「我发了七条撤回六条，怕打扰你。以后我不撤回了——想你就说，想哭就哭，你接不接，是你的事。」他把纸条收进钱包：「接。以后你的消息，我一条都不落。」"],
+ les:["想念，不用撤回","撤回的是消息，留下的是委屈。<b>想念说出口，才会被回应</b>；他接不接是他的事，你说不说，是你的自由。"]},
+{ /* 16 冷战 */
+ l:[["旁白","他帮前同事搬家，没提前说。你爆发了，第一次冲他大声，然后冷战三天。饭只做一人份，拖鞋收进柜子，沟通全靠冰箱便利贴。"],
+    ["阿澈","第三天夜里，他站在冰箱前，看着便利贴上工整的字，忽然说：「青禾，我们别这样了。我难受。」"]],
+ q:"你气的不是搬家，是他没告诉你。这一句，你会——",
+ c:[["再贴一张：「饭在锅里。别等我。」",-2,"阿澈","他看着便利贴，站了很久，最后把拖鞋从柜子里拿出来摆好，自己睡了沙发。冷战进入第四天，两个人都在等对方先低头。"],
+    ["「你睡吧。」抱着本子去沙发",-1,"阿澈","半夜你醒来，身上盖着他的外套。他坐在沙发边睡着了，手还搭在你脚边。他先走了一步，你却把门关着。"],
+    ["「我气的不是搬家，是你没告诉我。」",1,"阿澈","他立刻点头：「以后去哪都报备，帮谁搬家都先跟你说。」他蹲下来看你，「别冷战了，我这三天，饭都吃不下。」"]],
+ h:["他站在冰箱前，背影很孤单。<b>把他拖过来</b>——冷战不是谁赢，是两个人一起输；先开口的人，不丢人。",
+    "先开口，不丢人","青禾","你走过去，从背后抱住他：「我气的不是搬家，是怕你的生活里慢慢没有我。以后有事，先告诉我，好不好？」他转过身回抱你，抱得很紧：「好。以后我的事，你第一个知道。」"],
+ les:["先开口的人，不丢人","冷战三天，赢的是沉默，输的是你们。<b>先说出怕什么，不是认输，是止损</b>——他等的，就是这一句。"]},
+{ /* 17 纪念日 */
+ l:[["旁白","在一起一年，你带了相册：票根、姜茶小票、画展废票，一页一页全是你们。最后一页，空着。他订了河边的位置，还带了你爱吃的栗子。"],
+    ["阿澈","他翻着相册，翻得很慢，忽然说：「这一年……你记了我这么多。」他抬头看你，「我好像，什么都没记。」"]],
+ q:"相册最后一页空着。你想被他记一次。你会——",
+ c:[["「没事，我记着就行。」合上相册",-2,"阿澈","他「嗯」了一声，剥栗子的手停了停。那天他话很少。回家后你发现相册最后一页多了一行字，是他趁你去洗手间写的——你差点错过。"],
+    ["「你记得我爱吃栗子，就够了。」",-1,"阿澈","他把剥好的栗子推给你，笑了笑。够了是够了，可你心里那句「你记我了吗」，还是没问出口。"],
+    ["「这一年，你记我了吗？哪怕一点点。」",1,"阿澈","他放下栗子，认真数：「你奶茶三分糖去冰，画画时不喜欢被打扰，怕高，左脚比右脚怕冷，睡前要把画具摆整齐……」他数了十几样，耳朵红着，「我记性不好，但你，我都记着。」"]],
+ h:["相册最后一页空着。<b>点一点相册</b>，把它推给他——这一页，让他来写。",
+    "让他写最后一页","青禾","你把相册推过去，递给他一支笔：「我记了你一整年。最后一页，你写——写你记得的我。」他握着笔想了很久，一笔一划写下：「第二年，换我记她。」字歪歪扭扭，你看了很多遍。"],
+ les:["你也值得被记","记了他一整年，你也可以要求被记。<b>把笔递给他</b>，他才有机会证明——他记得的，比你以为的多。"]},
+{ /* 18 以后 */
+ l:[["旁白","深夜阳台，你摊开算了很久的计划：每月存多少、明年去哪旅行、什么时候见父母。每一项后面，都写着两个人的名字。你的存款账户，只写了你自己。"],
+    ["阿澈","他看着那张纸，手有点抖：「你连见父母都算好了？」他笑了一下，声音发紧，「我怕我……跟不上你的计划。」"]],
+ q:"你把以后都算好了，里面全是他。他的以后里，有你吗？你会——",
+ c:[["把计划收起来：「随便算的，别有压力。」",-2,"阿澈","他松了口气，又有点失落。那晚他翻来覆去睡不着。你把计划收进抽屉，锁上——连同你的期待一起。"],
+    ["「你看看，行不行？」把纸推过去",-1,"阿澈","他认真看了，点头说「行」。行是行，可他没说他的计划。你等了半天，只等到一个「行」字。"],
+    ["「我的以后里全是你。你的呢？」",1,"阿澈","他深吸一口气，掏出手机打开备忘录：「我也算过。存钱、换大点的房子、带你去看海……我怕说出来做不到，一直没敢说。」备忘录的标题是：以后。"]],
+ h:["计划摊在阳台桌上。<b>点一点这张计划</b>——把你的以后给他看，也要他把他的以后，摊开给你。",
+    "交换以后","青禾","你把计划推到他面前：「这是我的以后，里面全是你。现在轮到你了——你的以后里，有我吗？」他把手机备忘录打开，一条条念给你听。念到最后他说：「有。全是你。就是我算得没你细，你帮我改改。」"],
+ les:["以后，要两个人一起算","你一个人算好了全部，他只能点头。<b>把计划摊开交换</b>，他才有机会把他的以后，也交到你手里。"]},
+{ /* 19 分手 */
+ l:[["旁白","外派半年的机会，他没跟你商量就答应了。你默默打包他的东西：拖鞋、牙刷、围巾，一样样放进那个箱子——和一年前玄关里那个，一模一样。"],
+    ["阿澈","他站在玄关，看着打包好的箱子，脸都白了：「青禾，你这是干什么？」他声音发抖，「你别这样。」"]],
+ q:"「分手吧」三个字就在嘴边。你真正怕的，是什么？你会——",
+ c:[["「那就分手吧。」笑着把箱子推给他",-2,"阿澈","他抱着箱子站在门口，半天说：「好。」门关上的声音很轻。你坐在地板上，听着他的脚步声走远——你赌他会回头，他赌你会留他，两个人都输了。"],
+    ["「你去你的远方吧。」转身进屋",-1,"阿澈","他在门外站了很久，敲了三次门，你都没开。第四次，他留下一句「我明天再来」，脚步声远了。你靠着门，眼泪掉下来。"],
+    ["「你做决定不告诉我，我怕你的以后里没有我。」",1,"阿澈","他把箱子放下，走过来蹲在你面前：「外派我还没签。我怕说了你难过，想先谈好每月回来再告诉你——我错了。以后大事，我们一起定。」"]],
+ h:["这一幕，什么都不用做。<b>就坐着等他</b>——不打包、不赌气，等他把没说的话说完。",
+    "不赌气，等他说完","青禾","你坐在箱子边，什么都没说，只是看着他。他被你看得慌了，自己先招了：「我没签外派。我在跟公司谈每月回来、每晚视频，谈好了才敢告诉你。我怕你等得太辛苦……」你眼泪掉下来：「你不说，我才辛苦。」"],
+ les:["分手别赌气说","说分手是试探，试探最伤人。<b>把怕说出来</b>——怕他的以后里没有你，他才知道要把你写进去。"]},
+{ /* 20 抉择 */
+ l:[["旁白","商量之后，他接了外派，谈好了每月回来、每晚视频。高铁站清晨，你来送他，手里攥着车票复印件，车次座位全背下来了。你的画展，下个月开展。"],
+    ["阿澈","他拖着行李箱，站在检票口不肯进去：「我走了，你一个人……」他把你的手攥得很紧，「画展我赶回来，一定。」"]],
+ q:"检票口在喊他的车次。你等他，也要过好自己的日子。你会——",
+ c:[["「我等你回来，等多久都行。」笑着挥手",-2,"阿澈","他进站了，一步三回头。你站在原地笑，笑到脸僵。回家路上你想：等多久都行——这句话，你说得太满了，满得没给自己留位置。"],
+    ["把车票复印件塞给他：「别迟到。」",-1,"阿澈","他接过票，愣了一下，笑了：「你连我的票都背下来了。」他抱了抱你，进站了。你站在原地，手里空空的。"],
+    ["「我等你，但我不等成空心人。画展你得回来。」",1,"阿澈","他郑重地点头，把画展日期设成手机壁纸：「回来。你的画展，我坐第一排。」他抱紧你，「你好好过你的日子，我好好回来找你。」"]],
+ h:["他就在检票口边。<b>把他拖近一点</b>——抱一下再放手：等他，也守住自己的生活。",
+    "抱一下，再放手","青禾","你拉住他，抱了很久，然后松开，笑着说：「去吧。我等你回来，但我不会只等你——我的画展、我的学生、我的日子，都在往前走。你回来的时候，要跟上我。」他眼睛红着笑：「好，我追你。追一辈子。」"],
+ les:["等他，也过好自己","等一个人，不等于停下自己的人生。<b>你的画展、你的工作、你的朋友，都是你</b>——他回来时，看到的是发光的你。"]}
+];
+var HER_ECHO={
+ 16:"「这一年，我开口的次数越来越多。」你翻着相册，忽然笑了，「以前我只会记账，现在我会说了。今天，我想听你说。」",
+ 18:"「箱子我打包了三遍。」你笑着，眼睛却红，「以前我只会等、只会记。这一次我先开口——不是要走，是要你把我算进你的决定里。」",
+ 19:"「去吧，我不怕。」你笑得明亮，眼睛弯起来，「这一年我学会了开口，你学会了回来。我等你——但我也会好好过我的日子。」"
+};
+var HER_CLIMAX=[
+ null,null,null,
+ ["阿澈","他没说话，把伞收了，陪你站在雨里。雨打在两个人身上。他蹲下去，一片一片捡湿透的纸，捡得很慢。「撕吧。」他说，「账我认。以后不用你记——我记。」"],
+ ["青禾","你站在雨里看他捡，忽然蹲下来抱住膝盖，哭得像个孩子。「我不是想分手……我就是怕。怕我记了一辈子，你还是走。」"],
+ ["旁白","雨小了。你把没撕完的半本塞进他怀里，眼睛肿着，声音哑了：「拿着。以后你记，我监督。」他把外套披在你身上，你没躲。外派的事，明天一起商量——今晚，先回家。"]
+];
+var HER_ENDINGS={
+ perfect:{text:"车开动时，你在站台上挥手，笑得明亮。这一年你学会了开口：委屈说出来，吃醋问出来，怕就讲出来。他学会了回来：报备、回消息、每月准时出现。小本子收进抽屉最里面，最后一页你写：「以前怕失去，所以什么都记。以后不用记了——因为我会说，他会听。」下个月你的画展开幕，他坐在第一排。",
+  epilogue:"二十课全过。你没有变得不占有欲强，你只是终于不用提心吊胆——开口的人，才会被接住。"},
+ good:{text:"他在站台上攥着你的手，笑着哭。后来半年里，你大多数时候都把话说出口，他大多数时候都接得住。偶尔你还是会数他没回消息的小时，但数着数着就笑了——因为你会直接问，他总会回。相册最后一页，他写：「第二年，换我记她。」",
+  epilogue:"你差一点又把话咽回去，好在大多数时候，你开口了。没学会的那几课，看报告，现实里补上。"},
+ normal:{text:"你笑着挥手送他进站。后来消息回得越来越慢，你又开始删长消息、记小本子。他还是记得你的口味，你还是记得他的一切，只是有些话，又咽回去了。半年后他回来，拖鞋还在柜子最里面——没扔，也没再摆在门口。",
+  epilogue:"你开口了一半，另一半留在了心里。看报告上没学会的课，重读一遍——下一次，把话说完。"},
+ bad:{text:"第二天，你把他的东西寄去了公司：43码的拖鞋、软毛牙刷、叠得整整齐齐的围巾，还有那个小本子，最后一页写着：「你的东西，还给你。我等过你很多次了，这次不等了。」寄出去之后你站在快递站门口，忽然想起：那些没说出口的话，他从来没机会听见。",
+  epilogue:"看报告，看看你欠了哪几课——重读一遍，这次，把话说出口再走。"}
+};
+
+/* 青禾自己的生活线：朋友晚晚、学生、绘本、社区课——两个视角都插入 */
+var LIFE1={
+ 2:{who:"旁白",text:"她带的学生小满，画入选了市里少儿画展。她把获奖通知拍给闺蜜晚晚，晚晚回：「青老师出息了！」她笑得眼睛弯起来——她先是她自己，然后才是谁的谁。"},
+ 7:{who:"晚晚",text:"手机震了一下，晚晚发来消息：「退稿怕什么，我陪你改。周末来我家，我给你做排骨。」她看着屏幕，眼眶热了——她不是只有他一个人可以靠。"},
+ 12:{who:"旁白",text:"晚晚陪她改了一周简历，还托人问了社区绘本课的兼职。昨晚收到面试通知，她把截图存进相册——日子再难，她也在自己往前走。"},
+ 16:{who:"旁白",text:"社区公益课的孩子们给她折了一罐纸星星，卡片上写：「青禾老师，一周年快乐。」她把罐子摆在相册旁边——被很多人爱着的人，底气是不一样的。"},
+ 17:{who:"旁白",text:"计划表角落有一行小字：她的存款账户，只写她自己的名字。晚晚说过：「爱他可以，退路也要留。」她记住了。"}
+};
+var pov="him"; /* him=他的视角（代入阿澈） her=她的视角（代入青禾，第一篇双视角） */
+function isHer(){ return pov==="her" && storyIdx===0; }
+function viewScene(sc,i){
+  if(!isHer() || !HER1[i]) return sc;
+  var h=HER1[i], out={};
+  for(var k in sc) out[k]=sc[k];
+  out.lines=h.l.map(function(x){ return {who:x[0],text:x[1]}; });
+  out.q=h.q;
+  out.choices=h.c.map(function(x){ return {t:x[0],fx:x[1],reply:{who:x[2],text:x[3]}}; });
+  var hid={}; for(var k2 in sc.hidden) hid[k2]=sc.hidden[k2];
+  hid.hint=h.h[0]; hid.toast=h.h[1]; hid.reply={who:h.h[2],text:h.h[3]};
+  out.hidden=hid;
+  out.lesson={title:h.les[0],text:h.les[1]};
+  return out;
+}
 var storyIdx=0;
 function story(){ return STORIES[storyIdx]; }
 function scenes(){ return story().scenes; }
@@ -3282,6 +3623,8 @@ function normResult(r){
   return {g:r.g||"missed",fx:(typeof r.fx==="number"?r.fx:0),hint:!!r.hint,pick:r.pick||""};
 }
 function loadPersist(){
+  var savedPov=lsGet("manman-kaojin-pov-v1");
+  if(savedPov==="her"||savedPov==="him") pov=savedPov;
   var u=lsGet(LS_UNLOCK);
   if(u && typeof u==="object"){
     Object.keys(u).forEach(function(k){
@@ -3305,7 +3648,7 @@ function recomputeTotals(){
 }
 function saveProgress(nextIdx){
   if(!state) return;
-  var p={ idx:nextIdx, results:state.results.slice() };
+  var p={ idx:nextIdx, results:state.results.slice(), pov:pov };
   progressByStory[story().id]=p;
   lsSet(LS_PROG+"-"+story().id,p);
   refreshHomeButtons();
@@ -3325,8 +3668,8 @@ function renderChapters(){
     return '<div class="chapter-card">'
       +'<span class="c-no">'+st.no+'</span>'
       +'<div class="c-body"><h3>'+st.title+'</h3><span class="c-sub">'+st.sub+'</span>'
-      +'<p class="c-desc">'+st.desc+'</p>'
-      +'<span class="c-meta"><span class="chip">'+st.scenes.length+' 幕</span>'
+      +'<p class="c-desc">'+(i===0&&pov==="her"?"代入青禾：要不要开口、要不要等、要不要原谅，看阿澈怎么接。二十幕二十课，答案藏在你主动走过去的那一步里。":st.desc)+'</p>'
+      +'<span class="c-meta"><span class="chip">'+st.scenes.length+' 幕</span>'+(i===0?'<span class="chip">'+(pov==="her"?"她的视角":"他的视角")+'</span>':"")
       +'<span class="chip">'+st.minutes+'</span>'
       +'<span class="c-dots">结局 '+dots+' '+got+' / 4</span></span>'
       +'<button class="btn '+(i===0?"primary":"")+'" data-story="'+i+'" data-resume="'+(mid?"1":"0")+'">'+btn+' <span class="arrow" aria-hidden="true">→</span></button></div>'
@@ -3372,6 +3715,7 @@ function missedBefore(idx){
   return state.results.slice(0,idx).filter(function(r){ return r.g==="missed"; }).length;
 }
 function echoLine(idx){
+  if(pov==="her" && HER_ECHO[idx]) return {who:"青禾",text:HER_ECHO[idx]};
   var m=missedBefore(idx);
   if(idx===16){ /* 第十七幕 纪念日 */
     if(m>=7) return {who:"青禾", text:"「这一年，你让我等过很多次，我都记着。」她翻相册的手停了停，「今天你要是再用三秒打发我，我怕我会真的不记了。不记，就不等了。」"};
@@ -3753,6 +4097,7 @@ function resumeGame(i){
   storyIdx=(typeof i==="number")?i:0;
   var p=progressByStory[story().id];
   if(!p || !p.results.length){ startGame(storyIdx); return; }
+  if(p.pov==="her"||p.pov==="him"){ pov=p.pov; updatePovUI(); }
   state={ idx:p.idx, score:0, found:0, results:p.results.slice(),
           phase:"lines", lineIdx:0, typing:false, fullText:"", boxesDone:0, cluesDone:0,
           hintUsed:false, mode:"run", sceneLines:[], climaxDone:false };
@@ -3769,7 +4114,7 @@ function startReplay(i){
   enterGame();
   loadScene();
 }
-function cur(){ return scenes()[state.idx]; }
+function cur(){ return viewScene(scenes()[state.idx],state.idx); }
 
 function renderHud(){
   var s=cur();
@@ -3778,7 +4123,7 @@ function renderHud(){
   $("placeTag").textContent=s.place;
   var pct=Math.round((state.mode==="replay"?state.idx+1:state.results.length)/scenes().length*100);
   $("progress").innerHTML='<span class="progress-track"><span class="progress-fill" style="width:'+pct+'%"></span></span>'
-    +'<span class="progress-num">'+story().title+' · '+(state.idx+1)+' / '+scenes().length+'</span>';
+    +'<span class="progress-num">'+story().title+(isHer()?" · 她的视角":"")+' · '+(state.idx+1)+' / '+scenes().length+'</span>';
   $("heartsMeter").innerHTML=heartSVG(state.score<0?"#9a8f7d":"#c23b2e",state.score<0)
     +'<span>心意 '+state.score+'</span>';
 }
@@ -3792,6 +4137,9 @@ function loadScene(){
   if(echo){
     if(state.idx===19) state.sceneLines[state.sceneLines.length-1]=echo;
     else state.sceneLines.splice(1,0,echo);
+  }
+  if(storyIdx===0 && LIFE1[state.idx]){
+    state.sceneLines.splice(echo&&state.idx!==19?2:1,0,LIFE1[state.idx]);
   }
   $("sceneSvg").innerHTML=s.art();
   $("stageBox").classList.remove("hinting");
@@ -3939,13 +4287,17 @@ function startClimax(){
   $("hintText").classList.remove("show");
   $("continueBtn").classList.remove("hidden");
   $("continueBtn").textContent="继续 ▸";
-  $("tip").innerHTML="这一段没有选项。听她把账算完。";
+  $("tip").innerHTML=isHer()?"这一段没有选项。把账算完——这次，为你自己。":"这一段没有选项。听她把账算完。";
   if(musicPlaying) fadeBgm(0.16,1200);
   startRain();
   showClimaxBeat();
 }
 function showClimaxBeat(){
   var b=CLIMAX[state.climaxIdx];
+  if(isHer() && HER_CLIMAX[state.climaxIdx]){
+    b={who:HER_CLIMAX[state.climaxIdx][0],text:HER_CLIMAX[state.climaxIdx][1],
+       heart:b.heart,shake:b.shake,art:b.art};
+  }
   $("sceneSvg").innerHTML=b.art();
   if(b.shake) shakeStage();
   setHeartbeat(b.heart||0);
@@ -3970,7 +4322,7 @@ function showChoices(){
   $("speaker").className="speaker";
   $("dialogue").textContent=s.q;
   $("continueBtn").classList.add("hidden");
-  $("tip").innerHTML="先别急着选——<b>仔细看看画面</b>，点一点、拖一拖，也许答案不在选项里。";
+  $("tip").innerHTML=isHer()?"先别急着选——<b>仔细看看画面</b>，点一点、拖一拖，也许这次该你主动走过去。":"先别急着选——<b>仔细看看画面</b>，点一点、拖一拖，也许答案不在选项里。";
   var marks=["其一","其二","其三"];
   $("choices").innerHTML=s.choices.map(function(c,i){
     return '<button class="choice" data-i="'+i+'"><span class="qmark">'+marks[i]+'</span>'+esc(c.t)+'</button>';
@@ -4024,12 +4376,13 @@ function pickChoice(i,btn){
   recordResult({g:(c.fx>0?"half":"missed"), fx:c.fx, hint:state.hintUsed, pick:c.t});
   renderHud();
   if(c.fx>0){
-    popSound(); showToast("半接住 · 心意 +"+c.fx,true); setGirlExpr("sad");
+    popSound(); showToast((isHer()?"说了一半，他接住了一半":"半接住")+" · 心意 +"+c.fx,true); setGirlExpr("sad");
   }else if(c.fx===-1){
-    badSound(); showToast("错过了她 · 心意 -1",false); moveActor("actorGirl",14,0); setGirlExpr("sad");
+    badSound(); showToast((isHer()?"又咽回去了":"错过了她")+" · 心意 -1",false);
+    moveActor(isHer()?"actorBoy":"actorGirl",isHer()?-14:14,0); setGirlExpr("sad");
   }else{
-    badSound(); shakeStage(); showToast("她笑着往后退了一步 · 心意 "+c.fx,false);
-    moveActor("actorGirl",26,0); setGirlExpr("yandere");
+    badSound(); shakeStage(); showToast((isHer()?"你把自己放到了最后":"她笑着往后退了一步")+" · 心意 "+c.fx,false);
+    moveActor(isHer()?"actorBoy":"actorGirl",isHer()?-26:26,0); setGirlExpr("yandere");
   }
   setTimeout(function(){ showReply(c.reply); },650);
 }
@@ -4044,7 +4397,7 @@ function resolveHidden(){
   goodSound();
   spawnHearts();
   setGirlExpr("smile");
-  showToast("接住她了 · "+s.hidden.toast+" · 心意 +3",true);
+  showToast((isHer()?"你开口了 · ":"接住她了 · ")+s.hidden.toast+" · 心意 +3",true);
   if(s.fx) s.fx();
   setTimeout(function(){ showReply(s.hidden.reply); },900);
 }
@@ -4223,7 +4576,7 @@ function tidyBox(el,id){
   var left=3-state.boxesDone;
   if(left>0){
     $("tip").innerHTML="默默收拾中……还剩 <b>"+left+" 个纸箱</b>。";
-    showToast("收拾好一个",true);
+    showToast(isHer()?"守住一处":"收拾好一个",true);
   }else{
     resolveHidden();
   }
@@ -4278,31 +4631,49 @@ function showEnding(){
   $("endingArt").innerHTML=art;
   $("newBadge").classList.toggle("hidden",!isNew);
   $("endingTitle").textContent=ending.title;
-  $("endingText").textContent=ending.text;
-  $("endingEpilogue").textContent=ending.epilogue;
+  var herEnd=(isHer()&&HER_ENDINGS[ending.id])?HER_ENDINGS[ending.id]:null;
+  $("endingText").textContent=herEnd?herEnd.text:ending.text;
+  $("endingEpilogue").textContent=herEnd?herEnd.epilogue:ending.epilogue;
   /* 恋爱成绩单：接住 / 半接住 / 错过，每行可展开看这一课，可单幕重玩补课 */
   var caughtN=state.results.filter(function(r){ return r.g==="caught"; }).length;
   var halfN=state.results.filter(function(r){ return r.g==="half"; }).length;
   var missedN=st.scenes.length-caughtN-halfN;
-  $("endingScore").innerHTML=st.no+"《"+st.title+"》 · 心意 <b>"+state.score+"</b> · 接住 <b>"+caughtN+"</b> 课 · 半接住 <b>"+halfN+"</b> 课 · 错过 <b>"+missedN+"</b> 课"
+  $("reportTitle").textContent=isHer()?"她的恋爱人格报告":"你的恋爱人格报告";
+  renderPersona(st,caughtN,halfN,missedN);
+  $("endingScore").innerHTML=st.no+"《"+st.title+"》"+(isHer()?" · 她的视角":"")+" · 心意 <b>"+state.score+"</b> · "
+    +(isHer()?"开口被接住":"接住")+" <b>"+caughtN+"</b> 课 · "+(isHer()?"说了一半":"半接住")+" <b>"+halfN+"</b> 课 · "+(isHer()?"咽回去":"错过")+" <b>"+missedN+"</b> 课"
     +"（好结局要心意 "+st.goodAt+" 以上）";
-  $("reportSub").textContent=st.scenes.length+" 幕 "+st.scenes.length+" 课：你接住她 "+caughtN+" 次，半接住 "+halfN+" 次，错过 "+missedN+" 次。"
-    +(caughtN>=st.scenes.length?"全过。这一篇，你一课没落。":"点开每一行，看这一课到底在教什么；没学会的，可以单幕重玩补上，不用从头再读。");
+  $("reportSub").textContent=isHer()
+    ? st.scenes.length+" 幕 "+st.scenes.length+" 课：你开口并被接住 "+caughtN+" 次，说了一半 "+halfN+" 次，咽回去 "+missedN+" 次。"
+      +(caughtN>=st.scenes.length?"全过。这一篇，你一句话都没咽回去。":"点开每一行，看这一课到底在教什么；没学会的，可以单幕重玩练开口，不用从头再读。")
+    : st.scenes.length+" 幕 "+st.scenes.length+" 课：你接住她 "+caughtN+" 次，半接住 "+halfN+" 次，错过 "+missedN+" 次。"
+      +(caughtN>=st.scenes.length?"全过。这一篇，你一课没落。":"点开每一行，看这一课到底在教什么；没学会的，可以单幕重玩补上，不用从头再读。");
   var firstOpen=-1;
   for(var k=0;k<st.scenes.length;k++){ if(!state.results[k] || state.results[k].g!=="caught"){ firstOpen=k; break; } }
-  $("reportRows").innerHTML=st.scenes.map(function(sc,i){
+  $("reportRows").innerHTML=st.scenes.map(function(rawSc,i){
+    var sc=viewScene(rawSc,i);
     var r=state.results[i]||{g:"missed",fx:0,hint:false,pick:""};
     var mark=r.g==="caught"?"✓":(r.g==="half"?"半":"补");
-    var note=r.g==="caught"?"学会了——这一幕，你接住她了。"
-      :(r.g==="half"?"半接住——方向对了，还差一步，点开看差在哪。"
-      :"还没学会——点开看这一课，答案不在选项里。");
+    var note=isHer()
+      ? (r.g==="caught"?"开口了——这一幕，你说出来了，他也接住了。"
+        :(r.g==="half"?"说了一半——还差半句，点开看差在哪。"
+        :"咽回去了——点开看这一课，答案在你主动的那一步里。"))
+      : (r.g==="caught"?"学会了——这一幕，你接住她了。"
+        :(r.g==="half"?"半接住——方向对了，还差一步，点开看差在哪。"
+        :"还没学会——点开看这一课，答案不在选项里。"));
     var badge=(r.g==="caught" && r.hint)?'<span class="r-badge">靠提示学会 · 不扣分</span>'
       :(r.hint?'<span class="r-badge">看过提示</span>':"");
-    var lead=r.g==="caught"
-      ?"<b>你做对了：</b>"+esc(sc.hidden.toast)+"。"
-      :(r.g==="half"
-        ?"<b>半接住：</b>你选了"+esc(r.pick||"对话选项")+"，心意没有落空，但她要的那一步，你还没走过去。"
-        :"<b>错过了：</b>"+(r.pick?"你选了"+esc(r.pick)+"。":"")+"这一幕，光靠说话接不住她——答案藏在画面里。");
+    var lead=isHer()
+      ? (r.g==="caught"
+        ?"<b>你开口了：</b>"+esc(sc.hidden.toast)+"。"
+        :(r.g==="half"
+          ?"<b>说了一半：</b>你选了"+esc(r.pick||"对话选项")+"，他接住了一半，另一半你还咽着。"
+          :"<b>咽回去了：</b>"+(r.pick?"你选了"+esc(r.pick)+"。":"")+"这一幕，答案在你主动走过去的那一步里。"))
+      : (r.g==="caught"
+        ?"<b>你做对了：</b>"+esc(sc.hidden.toast)+"。"
+        :(r.g==="half"
+          ?"<b>半接住：</b>你选了"+esc(r.pick||"对话选项")+"，心意没有落空，但她要的那一步，你还没走过去。"
+          :"<b>错过了：</b>"+(r.pick?"你选了"+esc(r.pick)+"。":"")+"这一幕，光靠说话接不住她——答案藏在画面里。"));
     return '<div class="report-row '+r.g+(i===firstOpen?" open":"")+'" data-row="'+i+'">'
       +'<button class="report-head" aria-expanded="'+(i===firstOpen?"true":"false")+'">'
       +'<span class="mark">'+mark+'</span>'
@@ -4310,7 +4681,7 @@ function showEnding(){
       +'<span class="r-note" style="display:block">'+note+'</span></span>'
       +'<span class="r-toggle">'+(i===firstOpen?"收起 ▴":"这一课 ▾")+'</span></button>'
       +'<div class="report-detail"><p>'+lead+" "+sc.lesson.text+'</p>'
-      +'<button class="replay-btn" data-replay="'+i+'">重玩这一幕补课 →</button></div></div>';
+      +'<button class="replay-btn" data-replay="'+i+'">'+(isHer()?'重玩这一幕练开口 →':'重玩这一幕补课 →')+'</button></div></div>';
   }).join("");
   Array.prototype.forEach.call($("reportRows").querySelectorAll(".report-head"),function(head){
     head.addEventListener("click",function(){
@@ -4326,9 +4697,13 @@ function showEnding(){
       startReplay(parseInt(btn.getAttribute("data-replay"),10));
     });
   });
-  $("reportFoot").innerHTML=caughtN>=st.scenes.length
-    ? "这一篇成绩单满分。把这几课带到现实里去——<b>别让等你的人，等到不等。</b>"
-    : "没学会的课，点行尾「重玩这一幕补课」就能补，成绩单和图鉴会跟着更新。现实里没有重读键，<b>所以游戏里先练会，别让等你的人等到不等。</b>";
+  $("reportFoot").innerHTML=isHer()
+    ? (caughtN>=st.scenes.length
+      ? "这一篇报告满分。把这几课带到现实里去——<b>开口的人，才会被接住。</b>"
+      : "没学会的课，点行尾「重玩这一幕练开口」就能补，报告和图鉴会跟着更新。现实里没有重读键，<b>所以游戏里先练会——委屈说出口，就不用记账。</b>")
+    : (caughtN>=st.scenes.length
+      ? "这一篇成绩单满分。把这几课带到现实里去——<b>别让等你的人，等到不等。</b>"
+      : "没学会的课，点行尾「重玩这一幕补课」就能补，成绩单和图鉴会跟着更新。现实里没有重读键，<b>所以游戏里先练会，别让等你的人等到不等。</b>");
   var nextBtn=$("nextStoryBtn");
   if(storyIdx<STORIES.length-1){
     nextBtn.classList.remove("hidden");
@@ -4340,9 +4715,107 @@ function showEnding(){
   endingSound(ending.id==="perfect"||ending.id==="good");
 }
 
+
+/* ---------------- 恋爱人格报告 ---------------- */
+function personaOf(caughtN,halfN,n){
+  var ratio=n?(caughtN+halfN*0.5)/n:0;
+  if(isHer()){
+    if(caughtN>=n) return {type:"开口了，也被接住了的人",
+      quote:"你不再把委屈记成账本了。<b>开口的人，才会被接住</b>——这一年，你把自己也放进了心里。"};
+    if(ratio>=0.7) return {type:"温柔但有边界的人",
+      quote:"你依然体贴，但不再拿自己垫底。<b>你的碗，也开始满了。</b>"};
+    if(ratio>=0.45) return {type:"把委屈记成账本的人",
+      quote:"你记得他的一切，唯独忘了说自己的委屈。<b>账记得越清，人离得越远。</b>"};
+    return {type:"等到不等的人",
+      quote:"你等了他很多次，每一次都说没事。<b>没事说多了，就真的没事了——人也没了。</b>"};
+  }
+  if(caughtN>=n) return {type:"把她放在心上的人",
+    quote:"她等过的每一分钟，你都补回来了。<b>被坚定选择的人，才敢卸下防备。</b>"};
+  if(ratio>=0.7) return {type:"慢热但会走过来的人",
+    quote:"你不擅长说漂亮话，但你会走过来。<b>她要的从来不是情话，是你出现。</b>"};
+  if(ratio>=0.45) return {type:"爱在心里，嘴上迟到的人",
+    quote:"你不是不在乎，是总慢半拍。<b>她数过的那些分钟，你一次都没数过。</b>"};
+  return {type:"总让她等到不等的人",
+    quote:"她把每一次疏忽都记了账，你却一次都没翻过。<b>等到不等的那天，她不会提前告诉你。</b>"};
+}
+function renderPersona(st,caughtN,halfN,missedN){
+  var n=st.scenes.length, per=personaOf(caughtN,halfN,n);
+  var dims=(n>=20)
+    ? [["记得细节",[0,6,16]],["看见情绪",[1,3,7,13,14]],
+       [isHer()?"守住位置":"给她位置",[5,10,11,17,19]],
+       ["冲突与修复",[4,15,18]],["陪伴与行动",[2,8,9,12]]]
+    : [["接住细节",[0,1,2]],["走完最后",[3,4,5]]];
+  var dimHtml=dims.map(function(d){
+    var got=0;
+    d[1].forEach(function(i){
+      var r=state.results[i];
+      if(r) got+=r.g==="caught"?1:(r.g==="half"?0.5:0);
+    });
+    var pct=Math.round(got/d[1].length*100);
+    return '<div class="dim-row"><span>'+d[0]+'</span>'
+      +'<span class="dim-track"><span class="dim-fill'+(pct<50?" low":"")+'" style="width:'+pct+'%"></span></span>'
+      +'<span class="dim-num">'+pct+'</span></div>';
+  }).join("");
+  function lessonList(which){
+    var items=[];
+    st.scenes.forEach(function(sc,i){
+      var r=state.results[i];
+      if(!r||r.g!=="caught") return;
+      if(which==="his") items.push(sc.lesson.title);
+      else if(storyIdx===0&&HER1[i]) items.push(HER1[i].les[0]);
+      else items.push(sc.hidden.toast);
+    });
+    if(!items.length) return '<li class="empty">这一栏还空着——重玩几幕，把它填上。</li>';
+    return items.slice(0,4).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("");
+  }
+  var colA=isHer()?["他学会了什么",lessonList("his")]:["你学会了什么",lessonList("his")];
+  var colB=isHer()?["你守住了什么",lessonList("her")]:["她等到了什么",lessonList("her")];
+  $("personaCard").innerHTML=
+    '<p class="persona-kicker">恋爱人格报告 · '+(isHer()?"她的视角":"他的视角")+'</p>'
+    +'<p class="persona-type">'+per.type+'</p>'
+    +'<p class="persona-quote">'+per.quote+'</p>'
+    +'<div class="persona-dims">'+dimHtml+'</div>'
+    +'<div class="persona-cols"><div><h4>'+colA[0]+'</h4><ul>'+colA[1]+'</ul></div>'
+    +'<div><h4>'+colB[0]+'</h4><ul>'+colB[1]+'</ul></div></div>'
+    +'<button class="persona-copy" id="personaCopy">复制这句评语</button>'
+    +'<p class="persona-sign">敛 爱 · LIAN AI</p>';
+  var btn=$("personaCopy");
+  if(btn) btn.addEventListener("click",function(){
+    var text="《敛爱》恋爱人格报告\n我是「"+per.type+"」\n"
+      +per.quote.replace(/<[^>]+>/g,"")
+      +"\n心意 "+state.score+" · "+(isHer()?"开口被接住":"接住")+" "+caughtN+" 课 · "
+      +(isHer()?"说了一半":"半接住")+" "+halfN+" 课 · "+(isHer()?"咽回去":"错过")+" "+missedN+" 课";
+    function done(){ btn.textContent="已复制，去发给那个人看"; popSound(); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){ btn.textContent="复制失败，截图也可以"; });
+    }else{
+      var ta=document.createElement("textarea");
+      ta.value=text; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ btn.textContent="复制失败，截图也可以"; }
+      ta.remove();
+    }
+  });
+}
+/* ---------------- 视角选择 ---------------- */
+function updatePovUI(){
+  var him=$("povHim"), her=$("povHer");
+  if(him) him.setAttribute("aria-pressed",pov==="him"?"true":"false");
+  if(her) her.setAttribute("aria-pressed",pov==="her"?"true":"false");
+  var sb=$("startBtn");
+  if(sb) sb.textContent=pov==="her"?"开始游戏 · 她的视角":"开始游戏";
+}
+function setPov(v){
+  pov=v;
+  lsSet("manman-kaojin-pov-v1",pov);
+  updatePovUI();
+  refreshHomeButtons();
+}
 /* ---------------- 绑定 ---------------- */
 /* 第一次点击开始：借这个手势启动音频，背景音乐随之淡入 */
 $("startBtn").addEventListener("click",function(){ startMusic(); popSound(); startGame(0); });
+$("povHim").addEventListener("click",function(){ popSound(); setPov("him"); });
+$("povHer").addEventListener("click",function(){ popSound(); setPov("her"); });
 $("resumeBtn").addEventListener("click",function(){
   startMusic(); popSound();
   resumeGame(parseInt($("resumeBtn").getAttribute("data-story")||"0",10));
@@ -4410,7 +4883,7 @@ $("hintBtn").addEventListener("click",function(){
     var stay=document.createElement("button");
     stay.className="btn primary";
     stay.id="waitStayBtn";
-    stay.textContent="什么都不说，就陪她坐着";
+    stay.textContent=isHer()?"什么都不做，就这样等他":"什么都不说，就陪她坐着";
     stay.addEventListener("click",function(){ resolveHidden(); });
     var foot=document.querySelector(".dialogue-foot");
     var old=$("waitStayBtn"); if(old) old.remove();
@@ -4458,6 +4931,7 @@ document.addEventListener("keydown",function(e){
 });
 
 loadPersist();
+updatePovUI();
 updateGalleryCount();
 refreshHomeButtons();
 fillAtmo();
