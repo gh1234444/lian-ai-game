@@ -1191,6 +1191,7 @@
   .speaker.her{color:var(--red)}
   .dialogue{font-size:18px;line-height:2.05;margin-top:16px;min-height:72px}
   .dialogue-foot{margin-top:16px}
+  .dialogue-foot .btn.ghost{text-decoration:underline;text-underline-offset:5px;letter-spacing:.1em}
   .tip{color:#aaa;font-size:12.5px}
   .hint-text{border-top:1px solid var(--line-soft);color:#666}
 
@@ -1616,6 +1617,11 @@
   #ending .sub-foot{margin-top:52px}
   @media (max-width:680px){
     #game::before,#ending::before{inset:-18px -12px}
+    /* 顶栏多了「重来这一幕」，窄屏收紧字距让四个入口一行排下 */
+    .hud{gap:7px}
+    .hud .chap{gap:8px;letter-spacing:.08em}
+    .hearts-meter{letter-spacing:.02em}
+    .hud-btn{font-size:12px;letter-spacing:.05em;padding:6px 1px}
     .ending-text{padding:2px 20px}
     .sheet::before{inset:7px}
     .char-card::after,.howto::after{font-size:104px;top:-20px}
@@ -1778,6 +1784,7 @@
           <li>三篇独立短篇，玩法各不同：第一篇<b>双视角</b>——他的视角看她没说出口的地方，她的视角替她决定要不要开口；第二篇看<b>聊天细节</b>，第三篇<b>翻房间找线索</b>。</li>
           <li>每幕有 <b>3 个对话选项</b>，但先别急着选——<span class="red">仔细看看画面</span>：点一点、拖一拖、找齐线索，或者什么都不做等一会儿，也许藏着更好的回答。</li>
           <li>卡住了就点 <b>「仔细看看」</b>——靠提示学会也不扣分，成绩单上会标注。</li>
+          <li>点错了不用整局重玩：点 <b>「重来这一幕」</b>，心意和记录退回这一幕开始前，重新选一次。</li>
           <li>心意这样算：<b>接住她 +3</b>，选对话半接住 +1，错过她扣心意。每篇有自己的结局和成绩单，每一课都能点开看、单幕重玩补课。</li>
         </ul>
       </div>
@@ -1793,6 +1800,7 @@
       <div class="progress" id="progress"></div>
       <span class="hearts-meter" id="heartsMeter"></span>
       <button class="hud-btn" id="hintBtn" title="靠提示学会也不扣分">仔细看看</button>
+      <button class="hud-btn" id="restartBtn" title="点错了就重来这一幕，心意和记录退回本幕开始前" aria-label="重来这一幕">重来这一幕</button>
       <button class="hud-btn" id="quitBtn" aria-label="返回标题画面">返回标题</button>
     </div>
 
@@ -1810,6 +1818,7 @@
       <p class="dialogue" id="dialogue"></p>
       <div class="dialogue-foot">
         <span class="tip" id="tip"></span>
+        <button class="btn ghost hidden" id="replyRestartBtn" title="点错了就重来这一幕，心意和记录退回本幕开始前">↩ 重来这一幕</button>
         <button class="btn primary" id="continueBtn">继续 ▸</button>
         <div class="hint-text" id="hintText"></div>
       </div>
@@ -3613,7 +3622,7 @@ function scenes(){ return story().scenes; }
 var state=null;
 var unlocked={};
 var progressByStory={};
-var typeTimer=null, waitTimer=null, waitDotsTimer=null;
+var typeTimer=null, waitTimer=null, waitDotsTimer=null, replyTimer=null;
 
 /* ---------------- 持久化：图鉴与中途进度（本机 localStorage） ---------------- */
 var LS_UNLOCK="manman-kaojin-unlocked-v1";
@@ -4115,6 +4124,9 @@ function startReplay(i){
   if(!state || !state.results[i]) return;
   state.mode="replay";
   state.idx=i;
+  /* 记住补课前的原结果：补课中途点「重来这一幕」时恢复它，不动其他幕 */
+  var r=state.results[i];
+  state.replayPrev={g:r.g,fx:r.fx,hint:r.hint,pick:r.pick};
   enterGame();
   loadScene();
 }
@@ -4132,7 +4144,7 @@ function renderHud(){
     +'<span>心意 '+state.score+'</span>';
 }
 function loadScene(){
-  clearTimeout(waitTimer); clearTimeout(waitDotsTimer);
+  clearTimeout(waitTimer); clearTimeout(waitDotsTimer); clearTimeout(replyTimer);
   $("waitDots").classList.remove("show");
   var s=cur();
   state.lineIdx=0; state.phase="lines"; state.boxesDone=0; state.cluesDone=0; state.hintUsed=false;
@@ -4152,6 +4164,8 @@ function loadScene(){
   $("hintText").classList.remove("show");
   $("hintText").innerHTML="";
   var stayBtn=$("waitStayBtn"); if(stayBtn) stayBtn.remove();
+  Array.prototype.forEach.call($("stageBox").querySelectorAll(".float-heart"),function(el){ el.remove(); });
+  $("replyRestartBtn").classList.add("hidden");
   $("continueBtn").classList.remove("hidden");
   $("continueBtn").textContent="继续 ▸";
   $("tip").innerHTML="点「继续」读下去。";
@@ -4288,6 +4302,7 @@ function startClimax(){
   $("chapSub").textContent="高潮";
   $("placeTag").textContent="雨夜 · 她家楼下";
   $("choices").classList.add("hidden");
+  $("replyRestartBtn").classList.add("hidden");
   $("hintText").classList.remove("show");
   $("continueBtn").classList.remove("hidden");
   $("continueBtn").textContent="继续 ▸";
@@ -4326,6 +4341,7 @@ function showChoices(){
   $("speaker").className="speaker";
   $("dialogue").textContent=s.q;
   $("continueBtn").classList.add("hidden");
+  $("replyRestartBtn").classList.add("hidden");
   $("tip").innerHTML=isHer()?"先别急着选——<b>仔细看看画面</b>，点一点、拖一拖，也许这次该你主动走过去。":"先别急着选——<b>仔细看看画面</b>，点一点、拖一拖，也许答案不在选项里。";
   var marks=["其一","其二","其三"];
   $("choices").innerHTML=s.choices.map(function(c,i){
@@ -4388,7 +4404,7 @@ function pickChoice(i,btn){
     badSound(); shakeStage(); showToast((isHer()?"你把自己放到了最后":"她笑着往后退了一步")+" · 心意 "+c.fx,false);
     moveActor(isHer()?"actorBoy":"actorGirl",isHer()?-26:26,0); setGirlExpr("yandere");
   }
-  setTimeout(function(){ showReply(c.reply); },650);
+  replyTimer=setTimeout(function(){ showReply(c.reply); },650);
 }
 function resolveHidden(){
   if(state.phase!=="choice" && state.phase!=="clues-done") return;
@@ -4403,7 +4419,7 @@ function resolveHidden(){
   setGirlExpr("smile");
   showToast((isHer()?"你开口了 · ":"接住她了 · ")+s.hidden.toast+" · 心意 +3",true);
   if(s.fx) s.fx();
-  setTimeout(function(){ showReply(s.hidden.reply); },900);
+  replyTimer=setTimeout(function(){ showReply(s.hidden.reply); },900);
 }
 function showReply(reply){
   state.phase="reply";
@@ -4413,7 +4429,42 @@ function showReply(reply){
   $("hintText").classList.remove("show");
   $("continueBtn").classList.remove("hidden");
   $("continueBtn").textContent=(state.mode==="replay")?"回成绩单 ▸":(state.idx>=scenes().length-1)?"看看结局 ▸":"下一幕 ▸";
+  $("replyRestartBtn").classList.remove("hidden");
   showLine(reply);
+}
+/* 重来这一幕：点错了不用整局重玩。
+   普通进度：本幕结果从记录里摘掉，心意按剩下的记录重算，存档退回本幕开始前，
+   再重新加载本幕（台词、提示、线索/纸箱、人物位置全部复位）。
+   成绩单补课：恢复补课前的原结果，不动其他幕。 */
+function restartScene(){
+  if(!state || $("game").classList.contains("hidden")) return;
+  popSound();
+  clearWait();
+  clearTimeout(replyTimer);
+  clearInterval(typeTimer);
+  if(state.phase==="climax"){
+    /* 高潮段重来 = 第十九幕重来，答完还要再进一次高潮 */
+    stopClimaxAudio();
+    state.climaxDone=false;
+  }
+  if(state.mode==="replay"){
+    if(state.replayPrev){
+      state.results[state.idx]={g:state.replayPrev.g,fx:state.replayPrev.fx,
+        hint:state.replayPrev.hint,pick:state.replayPrev.pick};
+    }
+    recomputeTotals();
+    saveProgress(scenes().length);
+  }else{
+    state.results=state.results.slice(0,state.idx);
+    recomputeTotals();
+    saveProgress(state.idx);
+  }
+  var t=$("toast");
+  t.classList.remove("show");
+  clearTimeout(t._timer);
+  loadScene();
+  $("tip").innerHTML="这一幕重新开始——心意和记录已经退回本幕开始前，慢慢选。";
+  $("continueBtn").focus({preventScroll:true});
 }
 var LESSON_NO=["第一课","第二课","第三课","第四课","第五课","第六课","第七课","第八课","第九课","第十课","第十一课","第十二课","第十三课","第十四课","第十五课","第十六课","第十七课","第十八课","第十九课","第二十课"];
 function showToast(text,positive){
@@ -4586,7 +4637,7 @@ function findClue(el,id){
   }else{
     state.phase="clues-done";
     $("tip").innerHTML="线索找齐了。";
-    setTimeout(function(){ resolveHidden(); },1900);
+    replyTimer=setTimeout(function(){ resolveHidden(); },1900);
   }
 }
 function tidyBox(el,id){
@@ -4863,7 +4914,7 @@ $("homeBtn").addEventListener("click",function(){
   showHomeView("title");
 });
 $("quitBtn").addEventListener("click",function(){
-  popSound(); clearWait(); clearInterval(typeTimer); stopClimaxAudio();
+  popSound(); clearWait(); clearTimeout(replyTimer); clearInterval(typeTimer); stopClimaxAudio();
   if(state && state.mode==="replay"){
     /* 补课中途合上书：回到成绩单，不丢原来的成绩 */
     state.mode="run"; state.idx=scenes().length; recomputeTotals();
@@ -4889,6 +4940,8 @@ $("aboutBtn").addEventListener("click",function(){ popSound(); showHomeView("abo
 $("aboutBack").addEventListener("click",function(){ popSound(); showHomeView("title"); });
 $("galleryBtnEnd").addEventListener("click",function(){ popSound(); showGallery(); });
 $("continueBtn").addEventListener("click",onContinue);
+$("restartBtn").addEventListener("click",restartScene);
+$("replyRestartBtn").addEventListener("click",restartScene);
 $("hintBtn").addEventListener("click",function(){
   if(!state || state.phase!=="choice"){
     popSound();
@@ -4945,6 +4998,9 @@ document.addEventListener("keydown",function(e){
     }
   }
   if($("game").classList.contains("hidden")) return;
+  /* 焦点在顶栏/重来等按钮上时，空格和回车交给按钮本身，不抢着推进剧情 */
+  var ae=document.activeElement;
+  if((e.code==="Space"||e.code==="Enter") && ae && ae.tagName==="BUTTON" && ae.id!=="continueBtn") return;
   if(e.code==="Space"||e.code==="Enter"){
     if(!$("continueBtn").classList.contains("hidden")){
       e.preventDefault(); onContinue();
